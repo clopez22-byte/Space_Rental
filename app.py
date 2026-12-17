@@ -81,46 +81,84 @@ if "page" not in st.session_state: st.session_state.page="Browse Spaces"
 
 st.markdown("""
 <style>
-.stApp {background:#f5f7fb}
+:root {
+  --purple-950:#211331; --purple-900:#2d1944; --purple-800:#43265f;
+  --purple-700:#60358a; --purple-600:#7846a8; --purple-500:#9366bd;
+  --lavender:#e9ddf5; --lavender-light:#f5effb; --white:#ffffff;
+}
+.stApp {background:#f5f1fa;color:#281b35}
 .block-container {padding-top:1.5rem;max-width:1250px}
-.hero {padding:28px;border-radius:18px;background:linear-gradient(120deg,#102a43,#236b8e);color:white;margin-bottom:18px}
-.hero h1 {color:white;margin:0;font-size:2.2rem}
-.hero p {color:#e5f1f8;margin:8px 0 0}
-.space-card {background:white;border:1px solid #e4eaf1;border-radius:15px;padding:15px;margin-bottom:12px}
-.small-muted {color:#607080;font-size:0.9rem}
-div[data-testid="stMetric"] {background:white;padding:12px;border-radius:12px;border:1px solid #e4eaf1}
+[data-testid="stSidebar"] {background:linear-gradient(180deg,#241535 0%,#35204d 100%);border-right:1px solid #51366c}
+[data-testid="stSidebar"] * {color:#f7f1fc !important}
+[data-testid="stSidebar"] [data-testid="stRadio"] label {background:transparent;border-radius:12px;padding:9px 12px}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {background:#51366c}
+.hero {padding:30px;border-radius:20px;background:linear-gradient(115deg,#60358a 0%,#8758b2 55%,#b49ad1 100%);color:white;margin-bottom:22px;box-shadow:0 12px 30px rgba(67,38,95,.16)}
+.hero h1 {color:white;margin:0;font-size:2.15rem}
+.hero p {color:#f5edfc;margin:8px 0 0}
+.space-card {background:white;border:1px solid #e4d9ef;border-radius:16px;padding:16px;margin-bottom:12px}
+.small-muted {color:#746481;font-size:0.9rem}
+div[data-testid="stMetric"] {background:white;padding:12px;border-radius:12px;border:1px solid #e4d9ef}
+.stButton > button, [data-testid="stFormSubmitButton"] button {background:linear-gradient(100deg,#60358a,#8758b2);color:white;border:0;border-radius:11px;font-weight:700}
+.stButton > button:hover, [data-testid="stFormSubmitButton"] button:hover {background:#43265f;color:white;border:0}
+.stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"], .stDateInput input, .stTimeInput input {border-radius:10px}
+div[data-testid="stTabs"] button[aria-selected="true"] {color:#60358a;border-bottom-color:#8758b2}
+div[data-testid="stAlert"] {border-radius:12px}
+.auth-panel {background:linear-gradient(145deg,#2d1944,#60358a);padding:34px 28px;border-radius:20px;color:white;min-height:510px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.auth-panel h1 {color:white;font-size:2.1rem}
+.auth-panel p {color:#eadff5}
+.auth-form-title {color:#43265f;font-size:1.65rem;font-weight:800}
+.auth-subtitle {color:#796889}
+div[data-testid="stForm"] {background:#ffffff;border:1px solid #e6dcef;border-radius:18px;padding:22px}
 </style>
 """,unsafe_allow_html=True)
 
 def auth_screen():
-    st.markdown('<div class="hero"><h1>🏢 SpaceRent</h1><p>Find a space. Choose your schedule. Book with confidence.</p></div>',unsafe_allow_html=True)
-    login, register = st.tabs(["Sign in","Create account"])
-    with login:
-        with st.form("login"):
-            email=st.text_input("Email address").strip().lower()
-            password=st.text_input("Password",type="password")
-            submitted=st.form_submit_button("Sign in",use_container_width=True)
-        if submitted:
-            with connect() as c: row=c.execute("SELECT * FROM customers WHERE email=? AND password_hash=?",(email,pw_hash(password))).fetchone()
-            if row:
-                st.session_state.customer={"name":row["name"],"email":row["email"]}
-                st.rerun()
-            else: st.error("Email or password is incorrect.")
-    with register:
-        with st.form("register"):
-            name=st.text_input("Full name")
-            email=st.text_input("Email address",key="reg_email").strip().lower()
-            password=st.text_input("Password",type="password",key="reg_pw")
-            confirm=st.text_input("Confirm password",type="password")
-            submitted=st.form_submit_button("Create account",use_container_width=True)
-        if submitted:
-            if not name or not email or len(password)<6: st.error("Complete all fields. Password must be at least 6 characters.")
-            elif password!=confirm: st.error("Passwords do not match.")
-            else:
-                try:
-                    with connect() as c: c.execute("INSERT INTO customers(name,email,password_hash) VALUES(?,?,?)",(name,email,pw_hash(password)))
-                    st.success("Account created. You can now sign in.")
-                except sqlite3.IntegrityError: st.error("That email is already registered.")
+    left, right = st.columns([1.15, 1], gap="large")
+    with left:
+        st.markdown("""
+        <div class="auth-panel">
+          <div style="font-size:54px;margin-bottom:18px">🏢</div>
+          <h1>Find Your Perfect Space</h1>
+          <p>Discover comfortable spaces for meetings, events, work, and special occasions.</p>
+          <div style="font-size:42px;margin-top:24px">🛋️　🗓️　✨</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with right:
+        st.markdown('<div style="height:34px"></div>', unsafe_allow_html=True)
+        st.markdown('<div style="text-align:center;font-size:42px">💜</div>', unsafe_allow_html=True)
+        st.markdown('<div class="auth-form-title" style="text-align:center">SpaceRent Portal</div>', unsafe_allow_html=True)
+        st.markdown('<div class="auth-subtitle" style="text-align:center;margin-bottom:20px">CUSTOMER ACCOUNT</div>', unsafe_allow_html=True)
+        login, register = st.tabs(["Sign In", "Create Account"])
+        with login:
+            st.markdown("### Welcome Back!")
+            st.caption("Sign in to browse spaces and manage your reservations.")
+            with st.form("login"):
+                email=st.text_input("EMAIL ADDRESS").strip().lower()
+                password=st.text_input("PASSWORD",type="password")
+                submitted=st.form_submit_button("SIGN IN",use_container_width=True)
+            if submitted:
+                with connect() as c: row=c.execute("SELECT * FROM customers WHERE email=? AND password_hash=?",(email,pw_hash(password))).fetchone()
+                if row:
+                    st.session_state.customer={"name":row["name"],"email":row["email"]}
+                    st.rerun()
+                else: st.error("Email or password is incorrect.")
+        with register:
+            st.markdown("### Create Your Account")
+            st.caption("Register to reserve your preferred rental space.")
+            with st.form("register"):
+                name=st.text_input("FULL NAME")
+                email=st.text_input("EMAIL ADDRESS",key="reg_email").strip().lower()
+                password=st.text_input("PASSWORD",type="password",key="reg_pw")
+                confirm=st.text_input("CONFIRM PASSWORD",type="password")
+                submitted=st.form_submit_button("CREATE ACCOUNT",use_container_width=True)
+            if submitted:
+                if not name or not email or len(password)<6: st.error("Complete all fields. Password must be at least 6 characters.")
+                elif password!=confirm: st.error("Passwords do not match.")
+                else:
+                    try:
+                        with connect() as c: c.execute("INSERT INTO customers(name,email,password_hash) VALUES(?,?,?)",(name,email,pw_hash(password)))
+                        st.success("Account created. Open the Sign In tab to continue.")
+                    except sqlite3.IntegrityError: st.error("That email is already registered.")
 
 if not st.session_state.customer:
     auth_screen()
@@ -128,7 +166,7 @@ if not st.session_state.customer:
 
 customer=st.session_state.customer
 with st.sidebar:
-    st.markdown("## 🏢 SpaceRent")
+    st.markdown("## 💜 SpaceRent")
     st.caption(f"Signed in as **{customer['name']}**")
     pages=["Browse Spaces","Check Availability","Book a Space","My Reservations","Payment Information"]
     selected=st.radio("CUSTOMER MENU",pages,index=pages.index(st.session_state.page) if st.session_state.page in pages else 0)
